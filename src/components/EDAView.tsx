@@ -1,35 +1,28 @@
 import React, { useState, useMemo } from 'react';
 import {
-  LineChart,
   Hash,
   Type,
-  Calendar,
   Layers,
-  ArrowUpDown,
   Grid,
-  Info,
-  TrendingUp,
   FlaskConical,
   CheckCircle2,
   AlertTriangle,
-  HelpCircle,
-  Scissors,
-  BarChart2,
 } from 'lucide-react';
 import { DatasetState, HypothesisTestResult } from '../types/dataset';
 import { formatNumber, runHypothesisTests } from '../services/dataEngine';
+import { useTheme } from '../context/ThemeContext';
 
 interface EDAViewProps {
   dataset: DatasetState;
 }
 
 export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
+  const { isDark } = useTheme();
   const [selectedCorrCell, setSelectedCorrCell] = useState<{ col1: string; col2: string; r: number } | null>(null);
   const [activeSubTab, setActiveSubTab] = useState<'stats' | 'hypothesis' | 'outliers'>('stats');
 
   const numCols = dataset.profile.columns.filter((c) => c.dataType === 'numerical' && c.stats && !c.isIdentifier);
   const catCols = dataset.profile.columns.filter((c) => c.dataType === 'categorical' && !c.isIdentifier);
-  const dateCols = dataset.profile.columns.filter((c) => c.dataType === 'date' && c.dateStats);
 
   // Compute Hypothesis Tests
   const hypothesisTests: HypothesisTestResult[] = useMemo(() => {
@@ -48,41 +41,48 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
   const getCorrelationColor = (r: number) => {
     if (r === 1) return 'bg-blue-600 text-white font-bold';
     if (r >= 0.7) return 'bg-emerald-600 text-white font-bold';
-    if (r >= 0.4) return 'bg-emerald-400 text-slate-900 font-semibold';
-    if (r >= 0.1) return 'bg-emerald-100 text-slate-800';
-    if (r > -0.1) return 'bg-slate-50 text-slate-600';
-    if (r >= -0.4) return 'bg-rose-100 text-slate-800';
-    if (r >= -0.7) return 'bg-rose-400 text-white font-semibold';
+    if (r >= 0.4) return 'bg-emerald-400 text-slate-950 font-semibold';
+    if (r >= 0.1) return isDark ? 'bg-emerald-950/60 text-emerald-300' : 'bg-emerald-100 text-slate-800';
+    if (r > -0.1) return isDark ? 'bg-slate-800/70 text-slate-300' : 'bg-slate-50 text-slate-600';
+    if (r >= -0.4) return isDark ? 'bg-rose-950/60 text-rose-300' : 'bg-rose-100 text-slate-800';
+    if (r >= -0.7) return 'bg-rose-500 text-white font-semibold';
     return 'bg-rose-600 text-white font-bold';
   };
 
+  const cardBg = isDark
+    ? 'bg-slate-900/90 border-slate-800 text-slate-100'
+    : 'bg-white border-slate-200 text-slate-900';
+  const mutedText = isDark ? 'text-slate-400' : 'text-slate-500';
+  const subSurface = isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200';
+  const dividerClass = isDark ? 'divide-slate-800/70' : 'divide-slate-100';
+
   return (
-    <div className="space-y-6">
-      {/* Sub-Navigation Tabs */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6 pb-12">
+      {/* Sub-Navigation Header */}
+      <div className={`rounded-2xl border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${cardBg}`}>
         <div>
-          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-blue-600" />
-            Exploratory Data Analysis (EDA) & Statistical Inference
+          <h2 className="text-base font-bold flex items-center gap-2">
+            <Layers className="w-5 h-5 text-blue-500" />
+            Exploratory Data Analysis (EDA) &amp; Statistical Inference
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className={`text-xs mt-0.5 ${mutedText}`}>
             Parametric metrics, bivariate correlations, categorical cohorts, and automated statistical hypothesis testing.
           </p>
         </div>
 
-        <div className="flex items-center bg-slate-100 p-1 rounded-xl">
+        <div className={`flex items-center p-1 rounded-xl border ${subSurface}`}>
           <button
             onClick={() => setActiveSubTab('stats')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              activeSubTab === 'stats' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+              activeSubTab === 'stats' ? 'bg-blue-600 text-white' : mutedText
             }`}
           >
-            Summary & Correlations
+            Summary &amp; Correlations
           </button>
           <button
             onClick={() => setActiveSubTab('hypothesis')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
-              activeSubTab === 'hypothesis' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+              activeSubTab === 'hypothesis' ? 'bg-blue-600 text-white' : mutedText
             }`}
           >
             <FlaskConical className="w-3.5 h-3.5" />
@@ -90,8 +90,8 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
           </button>
           <button
             onClick={() => setActiveSubTab('outliers')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              activeSubTab === 'outliers' ? 'bg-white text-purple-600 shadow-xs' : 'text-slate-600'
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+              activeSubTab === 'outliers' ? 'bg-blue-600 text-white' : mutedText
             }`}
           >
             Outlier Deep-Dive
@@ -99,24 +99,22 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
         </div>
       </div>
 
-      {/* -------------------------------------------------- */}
       {/* SUB-TAB 1: STATS & CORRELATIONS */}
-      {/* -------------------------------------------------- */}
       {activeSubTab === 'stats' && (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* 1. Numerical Descriptive Statistics Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className={`rounded-2xl border overflow-hidden ${cardBg}`}>
+            <div className={`p-5 border-b flex items-center justify-between ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
               <div>
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <Hash className="w-4 h-4 text-blue-600" />
+                <h3 className="font-bold text-sm flex items-center gap-2">
+                  <Hash className="w-4 h-4 text-blue-500" />
                   Descriptive Numerical Statistics
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Parametric & non-parametric statistical metrics for continuous attributes
+                <p className={`text-xs mt-0.5 ${mutedText}`}>
+                  Parametric and non-parametric statistical metrics for continuous attributes
                 </p>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">
+              <span className={`text-xs font-mono tabular-nums font-semibold ${mutedText}`}>
                 {numCols.length} Numerical Variables
               </span>
             </div>
@@ -124,64 +122,44 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
             {numCols.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] border-b border-slate-200">
+                  <thead className={`text-xs font-semibold border-b ${isDark ? 'bg-slate-950/60 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>
                     <tr>
                       <th className="py-3 px-4">Column</th>
-                      <th className="py-3 px-3">Mean</th>
-                      <th className="py-3 px-3">Median</th>
-                      <th className="py-3 px-3">Min</th>
-                      <th className="py-3 px-3">Max</th>
-                      <th className="py-3 px-3">Std Dev</th>
-                      <th className="py-3 px-3">Q1 (25%)</th>
-                      <th className="py-3 px-3">Q3 (75%)</th>
-                      <th className="py-3 px-3">IQR</th>
-                      <th className="py-3 px-3">Skewness</th>
-                      <th className="py-3 px-3">Outliers</th>
+                      <th className="py-3 px-3 text-right">Mean</th>
+                      <th className="py-3 px-3 text-right">Median</th>
+                      <th className="py-3 px-3 text-right">Min</th>
+                      <th className="py-3 px-3 text-right">Max</th>
+                      <th className="py-3 px-3 text-right">Std Dev</th>
+                      <th className="py-3 px-3 text-right">Q1 (25%)</th>
+                      <th className="py-3 px-3 text-right">Q3 (75%)</th>
+                      <th className="py-3 px-3 text-right">IQR</th>
+                      <th className="py-3 px-3 text-right">Skewness</th>
+                      <th className="py-3 px-3 text-right">Outliers</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className={`divide-y ${dividerClass}`}>
                     {numCols.map((col) => {
                       const s = col.stats!;
                       return (
-                        <tr key={col.name} className="hover:bg-slate-50/70 transition">
-                          <td className="py-3 px-4 font-semibold text-slate-900">{col.name}</td>
-                          <td className="py-3 px-3 font-mono font-medium text-slate-900">
-                            {formatNumber(s.mean)}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-800">
-                            {formatNumber(s.median)}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-600">
-                            {formatNumber(s.min)}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-600">
-                            {formatNumber(s.max)}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-600">
-                            {formatNumber(s.stdDev)}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-600">
-                            {formatNumber(s.q1)}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-600">
-                            {formatNumber(s.q3)}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-600">
-                            {formatNumber(s.iqr)}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-600">
-                            <span className={Math.abs(s.skewness) > 1 ? 'text-amber-600 font-semibold' : ''}>
+                        <tr key={col.name} className={isDark ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50'}>
+                          <td className="py-3 px-4 font-semibold">{col.name}</td>
+                          <td className="py-3 px-3 text-right font-mono tabular-nums font-medium">{formatNumber(s.mean)}</td>
+                          <td className="py-3 px-3 text-right font-mono tabular-nums">{formatNumber(s.median)}</td>
+                          <td className={`py-3 px-3 text-right font-mono tabular-nums ${mutedText}`}>{formatNumber(s.min)}</td>
+                          <td className={`py-3 px-3 text-right font-mono tabular-nums ${mutedText}`}>{formatNumber(s.max)}</td>
+                          <td className={`py-3 px-3 text-right font-mono tabular-nums ${mutedText}`}>{formatNumber(s.stdDev)}</td>
+                          <td className={`py-3 px-3 text-right font-mono tabular-nums ${mutedText}`}>{formatNumber(s.q1)}</td>
+                          <td className={`py-3 px-3 text-right font-mono tabular-nums ${mutedText}`}>{formatNumber(s.q3)}</td>
+                          <td className={`py-3 px-3 text-right font-mono tabular-nums ${mutedText}`}>{formatNumber(s.iqr)}</td>
+                          <td className="py-3 px-3 text-right font-mono tabular-nums">
+                            <span className={Math.abs(s.skewness) > 1 ? 'text-amber-500 font-semibold' : mutedText}>
                               {s.skewness}
                             </span>
                           </td>
-                          <td className="py-3 px-3">
-                            {s.outlierCount > 0 ? (
-                              <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-semibold text-[11px]">
-                                {s.outlierCount}
-                              </span>
-                            ) : (
-                              <span className="text-slate-400">0</span>
-                            )}
+                          <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold">
+                            <span className={s.outlierCount > 0 ? 'text-purple-400' : mutedText}>
+                              {s.outlierCount}
+                            </span>
                           </td>
                         </tr>
                       );
@@ -190,7 +168,7 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
                 </table>
               </div>
             ) : (
-              <div className="p-8 text-center text-xs text-slate-400">
+              <div className={`p-8 text-center text-xs ${mutedText}`}>
                 No continuous numerical columns detected in this dataset.
               </div>
             )}
@@ -198,25 +176,24 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
 
           {/* 2. Pearson Correlation Heatmap Matrix */}
           {numNames.length >= 2 && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div className={`rounded-2xl border p-6 space-y-4 ${cardBg}`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                    <Grid className="w-4 h-4 text-indigo-600" />
+                  <h3 className="font-bold text-sm flex items-center gap-2">
+                    <Grid className="w-4 h-4 text-indigo-500" />
                     Pearson Correlation Heatmap Matrix
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className={`text-xs mt-0.5 ${mutedText}`}>
                     Bivariate correlation coefficient r ∈ [-1.0, +1.0] across continuous metrics
                   </p>
                 </div>
 
-                {/* Heatmap Legend */}
-                <div className="flex items-center gap-1 text-[10px] text-slate-600">
-                  <span className="px-2 py-0.5 bg-rose-600 text-white rounded font-bold">-1.0</span>
-                  <span className="px-2 py-0.5 bg-rose-100 rounded">-0.3</span>
-                  <span className="px-2 py-0.5 bg-slate-100 rounded">0.0</span>
-                  <span className="px-2 py-0.5 bg-emerald-100 rounded">+0.3</span>
-                  <span className="px-2 py-0.5 bg-emerald-600 text-white rounded font-bold">+1.0</span>
+                <div className={`flex items-center gap-1.5 text-[11px] font-mono tabular-nums ${mutedText}`}>
+                  <span className="text-rose-500 font-semibold">-1.0</span>
+                  <span aria-hidden="true">·</span>
+                  <span>0.0</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-emerald-500 font-semibold">+1.0</span>
                 </div>
               </div>
 
@@ -224,9 +201,9 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
                 <table className="text-center text-xs border-collapse">
                   <thead>
                     <tr>
-                      <th className="p-2 text-left text-slate-400 font-medium"></th>
+                      <th className="p-2 text-left font-medium"></th>
                       {numNames.map((name) => (
-                        <th key={name} className="p-2 font-semibold text-slate-700 truncate max-w-[100px]" title={name}>
+                        <th key={name} className={`p-2 font-semibold truncate max-w-[100px] ${mutedText}`} title={name}>
                           {name}
                         </th>
                       ))}
@@ -235,16 +212,14 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
                   <tbody>
                     {numNames.map((rowName) => (
                       <tr key={rowName}>
-                        <td className="p-2 text-left font-semibold text-slate-700 whitespace-nowrap">
-                          {rowName}
-                        </td>
+                        <td className="p-2 text-left font-semibold whitespace-nowrap">{rowName}</td>
                         {numNames.map((colName) => {
                           const r = rowName === colName ? 1.0 : (corrMap.get(`${rowName}:${colName}`) ?? 0);
                           return (
                             <td
                               key={colName}
                               onClick={() => setSelectedCorrCell({ col1: rowName, col2: colName, r })}
-                              className={`p-2.5 m-0.5 rounded cursor-pointer transition hover:opacity-80 font-mono text-xs ${getCorrelationColor(r)}`}
+                              className={`p-2.5 m-0.5 rounded cursor-pointer transition-opacity hover:opacity-80 font-mono tabular-nums text-xs ${getCorrelationColor(r)}`}
                               title={`${rowName} vs ${colName}: r = ${r}`}
                             >
                               {r.toFixed(2)}
@@ -258,15 +233,15 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
               </div>
 
               {selectedCorrCell && (
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs flex items-center justify-between text-slate-700">
+                <div className={`p-3 border rounded-xl text-xs flex items-center justify-between ${subSurface}`}>
                   <div>
-                    Selected: <span className="font-bold text-slate-900">{selectedCorrCell.col1}</span> vs{' '}
-                    <span className="font-bold text-slate-900">{selectedCorrCell.col2}</span> — Pearson r ={' '}
-                    <span className="font-bold">{selectedCorrCell.r}</span>
+                    Selected: <span className="font-bold">{selectedCorrCell.col1}</span> vs{' '}
+                    <span className="font-bold">{selectedCorrCell.col2}</span> — Pearson r ={' '}
+                    <span className="font-bold font-mono tabular-nums">{selectedCorrCell.r}</span>
                   </div>
                   <button
                     onClick={() => setSelectedCorrCell(null)}
-                    className="text-[11px] text-slate-500 hover:text-slate-800"
+                    className={`text-xs font-medium hover:underline ${mutedText}`}
                   >
                     Dismiss
                   </button>
@@ -279,26 +254,23 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
           {catCols.length > 0 && (
             <div className="space-y-4">
               <div>
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <Type className="w-4 h-4 text-indigo-600" />
-                  Categorical Distributions & Frequency Analysis
+                <h3 className="font-bold text-sm flex items-center gap-2">
+                  <Type className="w-4 h-4 text-indigo-500" />
+                  Categorical Distributions &amp; Frequency Analysis
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className={`text-xs mt-0.5 ${mutedText}`}>
                   Unique value cardinality and top proportional cohorts
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {catCols.map((col) => (
-                  <div
-                    key={col.name}
-                    className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3"
-                  >
+                  <div key={col.name} className={`rounded-2xl border p-4 space-y-3 ${cardBg}`}>
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-xs text-slate-900 truncate" title={col.name}>
+                      <h4 className="font-bold text-xs truncate" title={col.name}>
                         {col.name}
                       </h4>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                      <span className={`text-xs font-mono tabular-nums ${mutedText}`}>
                         {col.uniqueCount} unique
                       </span>
                     </div>
@@ -307,18 +279,15 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
                       {col.topCategories?.slice(0, 5).map((cat) => (
                         <div key={cat.value} className="space-y-1">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-slate-700 font-medium truncate max-w-[160px]" title={cat.value}>
+                            <span className="font-medium truncate max-w-[160px]" title={cat.value}>
                               {cat.value}
                             </span>
-                            <span className="text-slate-500 font-mono text-[11px]">
+                            <span className={`font-mono tabular-nums text-[11px] ${mutedText}`}>
                               {cat.count.toLocaleString()} ({cat.percentage}%)
                             </span>
                           </div>
-                          <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className="bg-indigo-600 h-full rounded-full"
-                              style={{ width: `${cat.percentage}%` }}
-                            />
+                          <div className={`w-full rounded-full h-1.5 overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                            <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${cat.percentage}%` }} />
                           </div>
                         </div>
                       ))}
@@ -331,20 +300,18 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
         </div>
       )}
 
-      {/* -------------------------------------------------- */}
       {/* SUB-TAB 2: STATISTICAL HYPOTHESIS TESTING */}
-      {/* -------------------------------------------------- */}
       {activeSubTab === 'hypothesis' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+          <div className={`rounded-2xl border p-5 ${cardBg}`}>
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isDark ? 'bg-indigo-500/15 text-indigo-400' : 'bg-indigo-50 text-indigo-600'}`}>
                 <FlaskConical className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">Automated Statistical Hypothesis Testing</h3>
-                <p className="text-xs text-slate-500">
-                  Rigorous inferential statistics testing for group mean variances, independence, and distribution normality (α = 0.05).
+                <h3 className="font-bold text-sm">Automated Statistical Hypothesis Testing</h3>
+                <p className={`text-xs ${mutedText}`}>
+                  Inferential statistics testing for group mean variances, independence, and distribution normality (α = 0.05).
                 </p>
               </div>
             </div>
@@ -352,60 +319,43 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {hypothesisTests.map((t, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 flex flex-col justify-between"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
-                      {t.testType}
+              <div key={idx} className={`rounded-2xl border p-5 space-y-3 flex flex-col justify-between ${cardBg}`}>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-indigo-400 capitalize">
+                      {t.testType.replace(/_/g, ' ')}
                     </span>
-                    <span
-                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
-                        t.isSignificant
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {t.isSignificant ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Statistically Significant
-                        </>
-                      ) : (
-                        'No Significant Effect'
-                      )}
+                    <span className={`font-semibold flex items-center gap-1 ${t.isSignificant ? 'text-emerald-500' : mutedText}`}>
+                      {t.isSignificant && <CheckCircle2 className="w-3.5 h-3.5" />}
+                      {t.isSignificant ? 'Statistically Significant' : 'No Significant Effect'}
                     </span>
                   </div>
 
-                  <h4 className="text-sm font-bold text-slate-800">{t.title}</h4>
+                  <h4 className="text-sm font-bold">{t.title}</h4>
 
-                  <div className="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5 border border-slate-100">
-                    <div className="flex justify-between text-slate-600">
-                      <span>Test Statistic ({t.testStatisticName || 'Statistic'}):</span>
-                      <span className="font-mono font-bold text-slate-800">{typeof t.testStatisticValue === 'number' ? t.testStatisticValue.toFixed(3) : t.testStatisticValue}</span>
+                  <div className={`rounded-xl p-3 text-xs space-y-1.5 border ${subSurface}`}>
+                    <div className="flex justify-between">
+                      <span className={mutedText}>Test Statistic ({t.testStatisticName || 'Statistic'}):</span>
+                      <span className="font-mono tabular-nums font-bold">
+                        {typeof t.testStatisticValue === 'number' ? t.testStatisticValue.toFixed(3) : t.testStatisticValue}
+                      </span>
                     </div>
-                    <div className="flex justify-between text-slate-600">
-                      <span>p-value:</span>
-                      <span
-                        className={`font-mono font-bold ${
-                          t.pValue < 0.05 ? 'text-emerald-600' : 'text-slate-800'
-                        }`}
-                      >
+                    <div className="flex justify-between">
+                      <span className={mutedText}>p-value:</span>
+                      <span className={`font-mono tabular-nums font-bold ${t.pValue < 0.05 ? 'text-emerald-500' : ''}`}>
                         {t.pValue < 0.001 ? '< 0.001' : t.pValue}
                       </span>
                     </div>
-                    <div className="flex justify-between text-slate-600">
-                      <span>Significance Threshold (α):</span>
-                      <span className="font-mono">0.05</span>
+                    <div className="flex justify-between">
+                      <span className={mutedText}>Significance Threshold (α):</span>
+                      <span className="font-mono tabular-nums">0.05</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100">
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    <strong className="text-slate-900 font-semibold">Analytical Takeaway: </strong>
+                <div className={`pt-2 border-t ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+                    <strong className={isDark ? 'text-slate-200' : 'text-slate-900'}>Analytical Takeaway: </strong>
                     {t.conclusion}
                   </p>
                 </div>
@@ -415,20 +365,18 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
         </div>
       )}
 
-      {/* -------------------------------------------------- */}
-      {/* SUB-TAB 3: OUTLIER DEEP-DIVE & CAPPING */}
-      {/* -------------------------------------------------- */}
+      {/* SUB-TAB 3: OUTLIER DEEP-DIVE */}
       {activeSubTab === 'outliers' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+          <div className={`rounded-2xl border p-5 ${cardBg}`}>
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isDark ? 'bg-purple-500/15 text-purple-400' : 'bg-purple-50 text-purple-600'}`}>
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">Interquartile Range (IQR) Outlier Profiling</h3>
-                <p className="text-xs text-slate-500">
-                  Observations beyond 1.5 × IQR [Q1 - 1.5×IQR, Q3 + 1.5×IQR] that may distort parametric analyses.
+                <h3 className="font-bold text-sm">Interquartile Range (IQR) Outlier Profiling</h3>
+                <p className={`text-xs ${mutedText}`}>
+                  Observations beyond 1.5 × IQR [Q1 − 1.5×IQR, Q3 + 1.5×IQR] that may distort parametric analyses.
                 </p>
               </div>
             </div>
@@ -442,44 +390,37 @@ export const EDAView: React.FC<EDAViewProps> = ({ dataset }) => {
               const outlierPct = ((s.outlierCount / dataset.profile.totalRows) * 100).toFixed(1);
 
               return (
-                <div key={col.name} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div key={col.name} className={`rounded-2xl border p-5 space-y-4 ${cardBg}`}>
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold text-slate-800">{col.name}</h4>
-                    <span
-                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                        s.outlierCount > 0
-                          ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                          : 'bg-emerald-50 text-emerald-700'
-                      }`}
-                    >
+                    <h4 className="text-xs font-bold">{col.name}</h4>
+                    <span className={`text-xs font-mono tabular-nums font-semibold ${s.outlierCount > 0 ? 'text-purple-400' : 'text-emerald-500'}`}>
                       {s.outlierCount} Outliers ({outlierPct}%)
                     </span>
                   </div>
 
-                  {/* Visual Quantile Bar */}
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                  <div className="space-y-1.5">
+                    <div className={`flex justify-between text-[11px] font-mono tabular-nums ${mutedText}`}>
                       <span>Min: {formatNumber(s.min)}</span>
                       <span>Q1: {formatNumber(s.q1)}</span>
-                      <span>Median: {formatNumber(s.median)}</span>
+                      <span>Med: {formatNumber(s.median)}</span>
                       <span>Q3: {formatNumber(s.q3)}</span>
                       <span>Max: {formatNumber(s.max)}</span>
                     </div>
-                    <div className="h-3 bg-slate-100 rounded-full flex overflow-hidden">
-                      <div style={{ width: '25%' }} className="bg-slate-200" title="Q1" />
-                      <div style={{ width: '50%' }} className="bg-blue-500" title="IQR (50% Core)" />
-                      <div style={{ width: '25%' }} className="bg-slate-200" title="Q3" />
+                    <div className={`h-2.5 rounded-full flex overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                      <div style={{ width: '25%' }} className={isDark ? 'bg-slate-700' : 'bg-slate-200'} />
+                      <div style={{ width: '50%' }} className="bg-blue-500" />
+                      <div style={{ width: '25%' }} className={isDark ? 'bg-slate-700' : 'bg-slate-200'} />
                     </div>
                   </div>
 
-                  <div className="bg-slate-50 rounded-xl p-3 text-xs space-y-1 font-mono text-slate-600 border border-slate-100">
+                  <div className={`rounded-xl p-3 text-xs space-y-1 font-mono tabular-nums border ${subSurface} ${mutedText}`}>
                     <div className="flex justify-between">
                       <span>Valid Lower Fence:</span>
-                      <span className="font-bold text-slate-800">{formatNumber(lowerBound)}</span>
+                      <span className={`font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{formatNumber(lowerBound)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Valid Upper Fence:</span>
-                      <span className="font-bold text-slate-800">{formatNumber(upperBound)}</span>
+                      <span className={`font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{formatNumber(upperBound)}</span>
                     </div>
                   </div>
                 </div>

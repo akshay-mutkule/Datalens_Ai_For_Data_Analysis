@@ -39,11 +39,14 @@ import { StressTestRiskMatrixView } from './components/StressTestRiskMatrixView'
 import { RealTimeStreamEngineView } from './components/RealTimeStreamEngineView';
 import { GraphKnowledgeView } from './components/GraphKnowledgeView';
 import { BayesianOptimizationView } from './components/BayesianOptimizationView';
+import { TimeSeriesSpectralView } from './components/TimeSeriesSpectralView';
+import { PrescriptiveAllocatorView } from './components/PrescriptiveAllocatorView';
+import { ExperimentsLabView } from './components/ExperimentsLabView';
+import { ConformalUncertaintyView } from './components/ConformalUncertaintyView';
 import { DatasetState, CleaningPipelineConfig } from './types/dataset';
 import { useTheme } from './context/ThemeContext';
 import {
   X,
-  Sparkles,
   Loader2,
 } from 'lucide-react';
 
@@ -189,12 +192,15 @@ export function App() {
     }
   };
 
-  const handleAddColumn = (colName: string, formula: string, resultValues: any[]) => {
+  const handleAddColumn = (colName: string, _formula: string, resultValues: any[]) => {
     if (!dataset) return;
     const updatedRows = dataset.cleanedRows.map((row, idx) => ({
       ...row,
       [colName]: resultValues[idx],
     }));
+
+    const nullCount = resultValues.filter((v) => v === null || v === undefined).length;
+    const uniqueCount = new Set(resultValues).size;
 
     setDataset({
       ...dataset,
@@ -209,9 +215,13 @@ export function App() {
             name: colName,
             dataType: typeof resultValues[0] === 'number' ? 'numerical' : 'categorical',
             inferredType: typeof resultValues[0] === 'number' ? 'Float/Formula' : 'String/Formula',
-            nullCount: resultValues.filter((v) => v === null || v === undefined).length,
-            uniqueValuesCount: new Set(resultValues).size,
+            totalCount: resultValues.length,
+            nullCount,
+            nullPercentage: resultValues.length > 0 ? Number(((nullCount / resultValues.length) * 100).toFixed(2)) : 0,
+            uniqueCount,
             sampleValues: resultValues.slice(0, 5),
+            isIdentifier: false,
+            isConstant: uniqueCount <= 1,
           },
         ],
       },
@@ -411,6 +421,14 @@ export function App() {
 
                   {currentTab === 'optimizer' && <BayesianOptimizationView dataset={dataset} />}
 
+                  {currentTab === 'timeseries' && <TimeSeriesSpectralView dataset={dataset} />}
+
+                  {currentTab === 'prescriptive' && <PrescriptiveAllocatorView dataset={dataset} />}
+
+                  {currentTab === 'experiments' && <ExperimentsLabView dataset={dataset} />}
+
+                  {currentTab === 'conformal' && <ConformalUncertaintyView dataset={dataset} />}
+
                   {currentTab === 'arena' && <ModelArenaView dataset={dataset} />}
 
                   {currentTab === 'twin' && (
@@ -540,19 +558,6 @@ export function App() {
         onClose={() => setIsSecurityModalOpen(false)}
         dataset={dataset}
       />
-
-      {/* Floating AI Copilot Trigger */}
-      {dataset && (
-        <button
-          onClick={() => setIsCopilotOpen(true)}
-          className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white px-3.5 py-2.5 rounded-2xl shadow-xl shadow-indigo-600/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 text-xs font-bold ring-2 ring-white/20 group"
-          title="Open AI Intelligence Copilot (⌘J)"
-        >
-          <Sparkles className="w-4 h-4 text-amber-300 group-hover:rotate-12 transition-transform" />
-          <span>Copilot</span>
-          <kbd className="text-[10px] font-mono px-1 py-0.2 bg-white/20 rounded text-white/90">⌘J</kbd>
-        </button>
-      )}
 
       {/* Upload Modal */}
       {showUploadModal && (

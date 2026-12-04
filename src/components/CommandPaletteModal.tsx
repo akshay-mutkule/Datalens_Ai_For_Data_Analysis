@@ -43,6 +43,8 @@ import {
   Activity,
   Share2,
   SlidersHorizontal,
+  TrendingUp,
+  FlaskConical,
 } from 'lucide-react';
 import { DatasetState } from '../types/dataset';
 import { SAMPLE_DATASETS } from '../data/sampleDatasets';
@@ -106,11 +108,15 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     // 1. Navigation Views
     const views = [
       { id: 'dashboard', title: 'Executive KPI Dashboard', subtitle: 'High-level business metrics, KPIs, and trend charts', icon: BarChart3, badge: 'Overview' },
-      { id: 'warroom', title: 'Executive War Room & AI Voice HUD', subtitle: 'Live NOC operations bridge, synthesized voice briefing, and DEFCON telemetry', icon: Radio, badge: 'Voice AI' },
+      { id: 'warroom', title: 'Executive War Room & AI Voice HUD', subtitle: 'Live NOC operations bridge, synthesized voice briefing, and risk posture', icon: Radio, badge: 'Voice AI' },
       { id: 'risk', title: 'Stress Test & Quantitative Risk Matrix', subtitle: 'Institutional VaR/CVaR, Markowitz Efficient Frontier, and Black Swan shocks', icon: Flame, badge: 'Risk & VaR' },
+      { id: 'experiments', title: 'A/B Experimentation & Power Lab', subtitle: 'Welch t-test, Cohen d, SRM audit, MDE power curve, and subgroup forest plot', icon: FlaskConical, badge: 'Experiments' },
       { id: 'streaming', title: 'Real-Time Streaming Telemetry & Oscilloscope', subtitle: 'Live tick waveform, dynamic Bollinger Bands, EMA 9/21, and microsecond jitter', icon: Activity, badge: 'Waveform' },
       { id: 'graph', title: 'Knowledge Graph & Topological Entity Network', subtitle: 'Force-directed correlation/entity network, PageRank centrality, and Dijkstra pathing', icon: Share2, badge: 'Topology' },
       { id: 'optimizer', title: 'Bayesian Multi-Objective Pareto Optimizer', subtitle: 'Ridge quadratic response surfaces, UCB acquisition search, and Pareto skyline curves', icon: SlidersHorizontal, badge: 'Pareto AI' },
+      { id: 'conformal', title: 'Conformal Uncertainty & Calibration Lab', subtitle: 'Split & locally-weighted conformal prediction bands with coverage calibration curve', icon: ShieldCheck, badge: 'Conformal' },
+      { id: 'timeseries', title: 'Spectral Decomposition & Changepoint Lab', subtitle: 'Additive trend/seasonal decomposition, ACF correlogram, DFT power spectrum, and CUSUM breaks', icon: TrendingUp, badge: 'Spectral' },
+      { id: 'prescriptive', title: 'Prescriptive Resource & Budget Allocator', subtitle: 'KKT constrained diminishing-returns solver for optimal segment reallocation', icon: Compass, badge: 'Prescriptive' },
       { id: 'arena', title: 'Multi-Model Tournament Arena & Edge Deployer', subtitle: '5-way model bake-off, radar tradeoff comparison, and 1-click REST deployment', icon: Trophy, badge: 'Bake-Off' },
       { id: 'twin', title: 'Synthetic Digital Twin & Generative Engine', subtitle: 'Multivariate copula sampling, differential privacy noise, and fidelity verification', icon: Lock, badge: 'Synthetic' },
       { id: 'xai', title: 'Explainable AI & SHAP Attribution Studio', subtitle: 'SHAP waterfall decomposition, partial dependence curves, and counterfactuals', icon: Target, badge: 'XAI' },
@@ -170,7 +176,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           id: `col_${col.name}`,
           category: 'Dataset Columns',
           title: `Inspect Column: ${col.name}`,
-          subtitle: `${col.inferredType} (${col.dataType}) • ${col.uniqueValuesCount} distinct • ${col.nullCount} nulls`,
+          subtitle: `${col.inferredType} (${col.dataType}) · ${col.uniqueCount} distinct · ${col.nullCount} nulls`,
           icon: Icon,
           badge: col.dataType,
           action: () => {
@@ -418,15 +424,16 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold truncate">{cmd.title}</span>
                         {cmd.badge && (
-                          <span
-                            className={`text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-md ${
-                              isSelected
-                                ? 'bg-white/25 text-white'
-                                : 'bg-slate-800 text-slate-400 border border-slate-700'
-                            }`}
-                          >
-                            {cmd.badge}
-                          </span>
+                          <>
+                            <span aria-hidden="true" className={isSelected ? 'text-blue-200' : 'text-slate-600'}>·</span>
+                            <span
+                              className={`text-[11px] font-medium shrink-0 ${
+                                isSelected ? 'text-blue-100' : 'text-slate-400'
+                              }`}
+                            >
+                              {cmd.badge}
+                            </span>
+                          </>
                         )}
                       </div>
                       {cmd.subtitle && (

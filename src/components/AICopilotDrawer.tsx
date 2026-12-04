@@ -169,6 +169,30 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
           'Explain the trade-off slope along the Pareto skyline curve',
           'Which decision parameter drives the largest objective lift?',
         ];
+      case 'timeseries':
+        return [
+          'What dominant seasonal period did the DFT power spectrum isolate?',
+          'Explain the structural CUSUM regime shifts detected on the timeline',
+          'Interpret the significant lags in the ACF correlogram',
+        ];
+      case 'prescriptive':
+        return [
+          'Which segments should receive increased budget under diminishing returns?',
+          'How much net uplift is achievable without increasing total budget?',
+          'Explain the KKT shadow price trade-off under tighter guardrails',
+        ];
+      case 'experiments':
+        return [
+          'Is the observed lift between control and treatment statistically significant?',
+          'Does any subgroup show Simpson’s Paradox or negative drag?',
+          'How many samples per arm do we need for 80% power at 10% MDE?',
+        ];
+      case 'conformal':
+        return [
+          'Compare empirical held-out coverage against our nominal target',
+          'How does adaptive residual scaling narrow prediction intervals?',
+          'Which covariates contribute to higher predictive uncertainty?',
+        ];
       case 'risk':
         return [
           'Calculate Parametric 99% VaR and Expected Shortfall (CVaR)',
@@ -298,13 +322,14 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-sm tracking-tight">AI Data Copilot</span>
-                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-                  Active Tab: {activeTab.toUpperCase()}
+                <span className="font-bold text-sm tracking-tight">AI Data Copilot</span>
+                <span aria-hidden="true" className="text-slate-400">·</span>
+                <span className="text-xs font-medium text-indigo-400 capitalize">
+                  {activeTab}
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Context-aware analytical reasoning & SQL assistant
+                Context-aware analytical reasoning &amp; SQL assistant
               </p>
             </div>
           </div>
