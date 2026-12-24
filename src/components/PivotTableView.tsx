@@ -1,24 +1,21 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Grid,
-  Download,
-  Sliders,
-  Filter,
-  Sparkles,
-  Layers,
-  ArrowUpDown,
-  Flame,
-} from 'lucide-react';
-import { DatasetState, PivotTableConfig } from '../types/dataset';
-import { computePivotTable, formatNumber, formatCurrency } from '../services/dataEngine';
+import { Grid, Download, Flame } from 'lucide-react';
+import { DatasetState } from '../types/dataset';
+import { computePivotTable, formatNumber } from '../services/dataEngine';
+import { useTheme } from '../context/ThemeContext';
 
 interface PivotTableViewProps {
   dataset: DatasetState;
 }
 
 export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
+  const { isDark } = useTheme();
+
   const catCols = useMemo(
-    () => dataset.profile.columns.filter((c) => c.dataType === 'categorical' || c.dataType === 'date' || c.dataType === 'boolean'),
+    () =>
+      dataset.profile.columns.filter(
+        (c) => c.dataType === 'categorical' || c.dataType === 'date' || c.dataType === 'boolean'
+      ),
     [dataset.profile.columns]
   );
   const numCols = useMemo(
@@ -32,7 +29,6 @@ export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
   const [aggregation, setAggregation] = useState<'sum' | 'avg' | 'count' | 'min' | 'max'>('sum');
   const [enableHeatmap, setEnableHeatmap] = useState<boolean>(true);
 
-  // Compute Pivot Table Data
   const pivotData = useMemo(() => {
     if (!rowField || !colField) {
       return { rows: [], cols: [], matrix: [], rowTotals: [], colTotals: [], grandTotal: 0 };
@@ -45,7 +41,6 @@ export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
     });
   }, [dataset.cleanedRows, rowField, colField, valField, aggregation]);
 
-  // Find min and max for heatmap scaling
   const { minVal, maxVal } = useMemo(() => {
     let min = Infinity;
     let max = -Infinity;
@@ -60,12 +55,31 @@ export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
     return { minVal: min === Infinity ? 0 : min, maxVal: max === -Infinity ? 1 : max };
   }, [pivotData.matrix]);
 
-  // Get background color for heatmap cell
-  const getCellBgColor = (val: number | null) => {
-    if (!enableHeatmap || val === null || maxVal === minVal) return '';
+  // Chromatic indigo -> sky -> teal heatmap scale tuned for dark and light modes
+  const getCellStyle = (val: number | null): React.CSSProperties => {
+    if (!enableHeatmap || val === null || maxVal === minVal) return {};
     const ratio = Math.max(0, Math.min(1, (val - minVal) / (maxVal - minVal)));
-    // Blue gradient: rgba(37, 99, 235, ratio * 0.4)
-    return `rgba(37, 99, 235, ${Math.max(0.08, ratio * 0.35)})`;
+
+    // Interpolate RGB: indigo (99,102,241) -> sky (14,165,233) -> teal (20,184,166)
+    let r: number;
+    let g: number;
+    let b: number;
+    if (ratio < 0.5) {
+      const t = ratio * 2;
+      r = Math.round(99 + (14 - 99) * t);
+      g = Math.round(102 + (165 - 102) * t);
+      b = Math.round(241 + (233 - 241) * t);
+    } else {
+      const t = (ratio - 0.5) * 2;
+      r = Math.round(14 + (20 - 14) * t);
+      g = Math.round(165 + (184 - 165) * t);
+      b = Math.round(233 + (166 - 233) * t);
+    }
+
+    const alpha = isDark ? 0.1 + ratio * 0.42 : 0.08 + ratio * 0.34;
+    return {
+      backgroundColor: `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`,
+    };
   };
 
   const handleExportCSV = () => {
@@ -93,60 +107,81 @@ export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
     document.body.removeChild(link);
   };
 
+  const cardClass = isDark
+    ? 'bg-slate-900/90 border-slate-800/80 text-slate-100'
+    : 'bg-white border-slate-200/80 text-slate-900';
+  const mutedText = isDark ? 'text-slate-400' : 'text-slate-500';
+  const selectClass = isDark
+    ? 'bg-slate-950/70 border-slate-800 text-slate-100 focus:border-teal-500/60 focus:outline-none'
+    : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-teal-500 focus:outline-none';
+  const borderSubtle = isDark ? 'border-slate-800/80' : 'border-slate-200/80';
+
   return (
-    <div className="space-y-6">
-      {/* Pivot Table Header & Controls */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+    <div className="space-y-6 pb-8">
+      {/* Header & Controls */}
+      <div className={`rounded-2xl border p-6 space-y-5 ${cardClass}`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
-              <Grid className="w-6 h-6" />
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                isDark ? 'bg-teal-500/15 text-teal-400' : 'bg-teal-50 text-teal-600'
+              }`}
+            >
+              <Grid className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-slate-800">Multi-Dimensional Pivot Matrix</h2>
-                <span className="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200">
+            <div className="space-y-1">
+              <div className={`flex flex-wrap items-center gap-2 text-xs font-medium ${mutedText}`}>
+                <span className={isDark ? 'text-teal-400 font-semibold' : 'text-teal-600 font-semibold'}>
                   Cross-Tabulation
                 </span>
+                <span aria-hidden="true">·</span>
+                <span>Multi-Dimensional Aggregation</span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Slice and aggregate metrics across any combination of categorical dimensions, cohorts, and metrics.
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+                Pivot Matrix Studio
+              </h2>
+              <p className={`text-xs sm:text-sm ${mutedText}`}>
+                Slice and compare metrics across any pair of categorical dimensions and aggregation functions.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               onClick={() => setEnableHeatmap(!enableHeatmap)}
-              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl transition border ${
+              className={`flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors border ${
                 enableHeatmap
-                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                  : 'bg-slate-50 text-slate-600 border-slate-200'
+                  ? isDark
+                    ? 'bg-sky-500/15 text-sky-300 border-sky-500/30 hover:bg-sky-500/20'
+                    : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100'
+                  : isDark
+                  ? 'bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-800'
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
               }`}
             >
               <Flame className="w-3.5 h-3.5" />
-              <span>Heatmap Coloring: {enableHeatmap ? 'ON' : 'OFF'}</span>
+              <span>Heatmap: {enableHeatmap ? 'On' : 'Off'}</span>
             </button>
             <button
               onClick={handleExportCSV}
-              className="flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl transition shadow-xs"
+              className="flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export Matrix CSV</span>
+              <span>Export CSV</span>
             </button>
           </div>
         </div>
 
-        {/* Configuration Controls Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-slate-100">
+        {/* Configuration Controls */}
+        <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5 border-t ${borderSubtle}`}>
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1">
-              Row Dimension (Vertical):
+            <label className={`text-xs font-medium block mb-1.5 ${mutedText}`}>
+              Row Dimension
             </label>
             <select
               value={rowField}
               onChange={(e) => setRowField(e.target.value)}
-              className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-800"
+              className={`w-full text-xs border rounded-xl px-3 py-2 font-medium transition-colors ${selectClass}`}
             >
               {catCols.map((c) => (
                 <option key={c.name} value={c.name}>
@@ -157,13 +192,13 @@ export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1">
-              Column Dimension (Horizontal):
+            <label className={`text-xs font-medium block mb-1.5 ${mutedText}`}>
+              Column Dimension
             </label>
             <select
               value={colField}
               onChange={(e) => setColField(e.target.value)}
-              className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-800"
+              className={`w-full text-xs border rounded-xl px-3 py-2 font-medium transition-colors ${selectClass}`}
             >
               {catCols.map((c) => (
                 <option key={c.name} value={c.name}>
@@ -174,11 +209,13 @@ export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1">Value Metric:</label>
+            <label className={`text-xs font-medium block mb-1.5 ${mutedText}`}>
+              Value Metric
+            </label>
             <select
               value={valField}
               onChange={(e) => setValField(e.target.value)}
-              className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-800"
+              className={`w-full text-xs border rounded-xl px-3 py-2 font-medium transition-colors ${selectClass}`}
             >
               {numCols.map((c) => (
                 <option key={c.name} value={c.name}>
@@ -189,13 +226,17 @@ export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1">
-              Aggregation Function:
+            <label className={`text-xs font-medium block mb-1.5 ${mutedText}`}>
+              Aggregation
             </label>
             <select
               value={aggregation}
-              onChange={(e) => setAggregation(e.target.value as any)}
-              className="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-semibold text-blue-700"
+              onChange={(e) =>
+                setAggregation(e.target.value as 'sum' | 'avg' | 'count' | 'min' | 'max')
+              }
+              className={`w-full text-xs border rounded-xl px-3 py-2 font-semibold transition-colors ${selectClass} ${
+                isDark ? 'text-teal-300' : 'text-teal-700'
+              }`}
             >
               <option value="sum">SUM (Total)</option>
               <option value="avg">AVERAGE (Mean)</option>
@@ -208,74 +249,143 @@ export const PivotTableView: React.FC<PivotTableViewProps> = ({ dataset }) => {
       </div>
 
       {/* Dynamic Pivot Grid Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between pb-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-700">
-              Cross-Tabulation: {rowField} × {colField}
+      <div className={`rounded-2xl border p-6 space-y-4 ${cardClass}`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-sm">
+              {rowField} × {colField}
             </span>
-            <span className="text-[11px] text-slate-400 font-mono">
-              ({aggregation.toUpperCase()} of {valField})
+            <span className={mutedText}>·</span>
+            <span className={`font-mono text-[11px] ${mutedText}`}>
+              {aggregation.toUpperCase()}({valField})
             </span>
           </div>
-          <div className="text-xs font-semibold text-slate-600">
-            Grand Total:{' '}
-            <strong className="text-blue-600 font-mono text-sm">
-              {formatNumber(pivotData.grandTotal, 2)}
-            </strong>
+
+          <div className="flex flex-wrap items-center gap-4">
+            {enableHeatmap && maxVal > minVal && (
+              <div className={`flex items-center gap-2 text-[11px] tabular-nums ${mutedText}`}>
+                <span>{formatNumber(minVal, 1)}</span>
+                <div
+                  className="w-20 h-2 rounded-full"
+                  style={{
+                    background: isDark
+                      ? 'linear-gradient(90deg, rgba(99,102,241,0.22), rgba(14,165,233,0.42), rgba(20,184,166,0.62))'
+                      : 'linear-gradient(90deg, rgba(99,102,241,0.16), rgba(14,165,233,0.3), rgba(20,184,166,0.45))',
+                  }}
+                />
+                <span>{formatNumber(maxVal, 1)}</span>
+              </div>
+            )}
+            <div className={`text-xs font-medium ${mutedText}`}>
+              Grand Total:{' '}
+              <strong
+                className={`font-mono text-sm tabular-nums ${
+                  isDark ? 'text-teal-300' : 'text-teal-700'
+                }`}
+              >
+                {formatNumber(pivotData.grandTotal, 2)}
+              </strong>
+            </div>
           </div>
         </div>
 
-        <div className="overflow-x-auto max-h-[500px]">
+        <div className={`overflow-x-auto max-h-[520px] rounded-xl border ${borderSubtle}`}>
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="sticky top-0 bg-slate-100/90 backdrop-blur-xs border-b border-slate-200 z-10">
+            <thead
+              className={`sticky top-0 backdrop-blur-sm z-10 border-b ${
+                isDark
+                  ? 'bg-slate-950/90 border-slate-800 text-slate-300'
+                  : 'bg-slate-50/95 border-slate-200 text-slate-600'
+              }`}
+            >
               <tr>
-                <th className="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap bg-slate-100">
+                <th
+                  className={`py-3 px-4 font-semibold whitespace-nowrap ${
+                    isDark ? 'bg-slate-950 text-slate-200' : 'bg-slate-50 text-slate-800'
+                  }`}
+                >
                   {rowField} \ {colField}
                 </th>
                 {pivotData.cols.map((col) => (
                   <th
                     key={col}
-                    className="py-2.5 px-4 font-bold text-slate-700 text-right whitespace-nowrap"
+                    className="py-3 px-4 font-semibold text-right whitespace-nowrap"
                   >
                     {col}
                   </th>
                 ))}
-                <th className="py-2.5 px-4 font-extrabold text-blue-900 text-right whitespace-nowrap bg-blue-50/80">
+                <th
+                  className={`py-3 px-4 font-bold text-right whitespace-nowrap ${
+                    isDark
+                      ? 'text-teal-300 bg-teal-500/10'
+                      : 'text-teal-800 bg-teal-50/90'
+                  }`}
+                >
                   Total
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody
+              className={`divide-y ${isDark ? 'divide-slate-800/70' : 'divide-slate-100'}`}
+            >
               {pivotData.rows.map((rKey, rowIdx) => (
-                <tr key={rKey} className="hover:bg-slate-50/80">
-                  <td className="py-2 px-4 font-semibold text-slate-800 whitespace-nowrap bg-slate-50/50">
+                <tr
+                  key={rKey}
+                  className={isDark ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50/70'}
+                >
+                  <td
+                    className={`py-2.5 px-4 font-semibold whitespace-nowrap ${
+                      isDark
+                        ? 'text-slate-200 bg-slate-950/40'
+                        : 'text-slate-800 bg-slate-50/50'
+                    }`}
+                  >
                     {rKey}
                   </td>
                   {pivotData.matrix[rowIdx].map((val, colIdx) => (
                     <td
                       key={colIdx}
-                      className="py-2 px-4 text-right font-mono text-slate-800 whitespace-nowrap transition-colors"
-                      style={{ backgroundColor: getCellBgColor(val) }}
+                      className={`py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap transition-colors ${
+                        isDark ? 'text-slate-100' : 'text-slate-800'
+                      }`}
+                      style={getCellStyle(val)}
                     >
                       {val !== null ? formatNumber(val, 2) : '—'}
                     </td>
                   ))}
-                  <td className="py-2 px-4 text-right font-mono font-bold text-blue-700 bg-blue-50/40 whitespace-nowrap">
+                  <td
+                    className={`py-2.5 px-4 text-right font-mono tabular-nums font-bold whitespace-nowrap ${
+                      isDark
+                        ? 'text-teal-300 bg-teal-500/10'
+                        : 'text-teal-700 bg-teal-50/60'
+                    }`}
+                  >
                     {formatNumber(pivotData.rowTotals[rowIdx], 2)}
                   </td>
                 </tr>
               ))}
             </tbody>
-            <tfoot className="sticky bottom-0 bg-slate-100/95 font-bold border-t-2 border-slate-300 z-10">
+            <tfoot
+              className={`sticky bottom-0 font-bold border-t z-10 ${
+                isDark
+                  ? 'bg-slate-950/95 border-slate-700 text-slate-100'
+                  : 'bg-slate-50 border-slate-300 text-slate-900'
+              }`}
+            >
               <tr>
-                <td className="py-2.5 px-4 text-slate-900 bg-slate-100">Total</td>
+                <td className={`py-3 px-4 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>Total</td>
                 {pivotData.colTotals.map((tot, idx) => (
-                  <td key={idx} className="py-2.5 px-4 text-right font-mono text-slate-900">
+                  <td key={idx} className="py-3 px-4 text-right font-mono tabular-nums">
                     {formatNumber(tot, 2)}
                   </td>
                 ))}
-                <td className="py-2.5 px-4 text-right font-mono text-blue-700 bg-blue-100/80 font-extrabold">
+                <td
+                  className={`py-3 px-4 text-right font-mono tabular-nums font-extrabold ${
+                    isDark
+                      ? 'text-teal-200 bg-teal-500/20'
+                      : 'text-teal-800 bg-teal-100/80'
+                  }`}
+                >
                   {formatNumber(pivotData.grandTotal, 2)}
                 </td>
               </tr>

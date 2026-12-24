@@ -59,8 +59,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={`sticky top-0 z-40 h-14 border-b backdrop-blur-xl transition-colors duration-200 ${
         isDark
-          ? 'bg-slate-950/90 border-slate-800/90 text-slate-100'
-          : 'bg-white/95 border-slate-200 text-slate-900'
+          ? 'bg-slate-950/85 border-slate-800/80 text-slate-100'
+          : 'bg-white/90 border-slate-200/90 text-slate-900'
       }`}
     >
       <div className="h-full px-4 lg:px-6 flex items-center justify-between gap-6">
@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setCurrentTab('dashboard')}
-            className="text-base font-extrabold tracking-tight whitespace-nowrap shrink-0 hover:opacity-85 transition-opacity"
+            className="text-base font-extrabold tracking-tight whitespace-nowrap shrink-0 hover:opacity-85 transition-opacity bg-gradient-to-r from-indigo-500 via-sky-500 to-teal-500 bg-clip-text text-transparent"
           >
             DataLens AI
           </button>
@@ -102,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span aria-hidden="true">/</span>
               <span className="truncate">{activeStudio.categoryLabel}</span>
               <span aria-hidden="true">/</span>
-              <span className={`font-semibold truncate ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+              <span className={`font-semibold truncate ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {activeStudio.label}
               </span>
             </div>
@@ -115,12 +115,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenCommandPalette}
             className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs transition-colors ${
               isDark
-                ? 'bg-slate-900/90 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-slate-200'
-                : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-500 hover:text-slate-800'
+                ? 'bg-slate-900/80 hover:bg-slate-800/80 border-slate-800 text-slate-400 hover:text-slate-200'
+                : 'bg-slate-50/80 hover:bg-slate-100 border-slate-200 text-slate-500 hover:text-slate-800'
             }`}
           >
             <span className="flex items-center gap-2 truncate">
-              <Search className="w-3.5 h-3.5 shrink-0" />
+              <Search className="w-3.5 h-3.5 shrink-0 text-indigo-500" />
               <span className="truncate">Search studios, columns, SQL, actions...</span>
             </span>
             <kbd
@@ -160,7 +160,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
               }`}
             >
-              <Layers className="w-3.5 h-3.5 text-blue-500" />
+              <Layers className="w-3.5 h-3.5 text-sky-500" />
               <span className="hidden sm:inline">Samples</span>
               <ChevronDown className="w-3 h-3 opacity-60" />
             </button>
@@ -189,7 +189,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <div className="font-semibold flex items-center justify-between gap-2">
                       <span className="truncate">{sample.name}</span>
-                      <span className="text-[11px] font-mono tabular-nums text-blue-500 shrink-0">
+                      <span className="text-[11px] font-mono tabular-nums text-sky-500 shrink-0">
                         {sample.rowsCount} rows
                       </span>
                     </div>
@@ -206,7 +206,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onUploadClick}
             disabled={isProcessing}
-            className="flex items-center gap-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="flex items-center gap-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             <Upload className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{dataset ? 'Upload' : 'Upload Data'}</span>
@@ -272,7 +272,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-50'
                     }`}
                   >
-                    <Download className="w-3.5 h-3.5 text-blue-500" />
+                    <Download className="w-3.5 h-3.5 text-sky-500" />
                     <span>Cleaned Dataset (.csv)</span>
                   </button>
                 </div>
@@ -286,12 +286,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={onOpenCopilot}
               className={`hidden sm:flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap ${
                 isDark
-                  ? 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-indigo-300'
-                  : 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-700'
+                  ? 'bg-violet-500/12 hover:bg-violet-500/20 border-violet-500/25 text-violet-300'
+                  : 'bg-violet-50 hover:bg-violet-100 border-violet-200 text-violet-700'
               }`}
               title="Open AI Intelligence Copilot (⌘J)"
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+              <Sparkles className="w-3.5 h-3.5 text-violet-500" />
               <span>Copilot</span>
             </button>
           )}

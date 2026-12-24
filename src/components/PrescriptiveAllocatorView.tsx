@@ -207,7 +207,9 @@ export const PrescriptiveAllocatorView: React.FC<PrescriptiveAllocatorViewProps>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-1.5">
             <div className={`flex flex-wrap items-center gap-2 text-xs font-medium ${mutedText}`}>
-              <span className="text-emerald-500 font-semibold">Constrained Convex Optimization</span>
+              <span className={isDark ? 'text-emerald-400 font-semibold' : 'text-emerald-600 font-semibold'}>
+                Constrained Convex Optimization
+              </span>
               <span aria-hidden="true">·</span>
               <span>KKT Water-Filling Solver</span>
               <span aria-hidden="true">·</span>
@@ -240,7 +242,7 @@ export const PrescriptiveAllocatorView: React.FC<PrescriptiveAllocatorViewProps>
 
             <button
               onClick={handleExportPlan}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               Export Allocation Plan

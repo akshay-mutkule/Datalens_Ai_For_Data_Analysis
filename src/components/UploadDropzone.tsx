@@ -1,22 +1,16 @@
 import React, { useState, useRef } from 'react';
 import {
   Upload,
-  FileSpreadsheet,
   CheckCircle2,
   AlertCircle,
-  FileText,
   Layers,
-  Sparkles,
   ArrowRight,
   Shield,
   BarChart,
   BrainCircuit,
-  Database,
-  TrendingUp,
-  Cpu,
-  Zap,
 } from 'lucide-react';
 import { SAMPLE_DATASETS } from '../data/sampleDatasets';
+import { useTheme } from '../context/ThemeContext';
 
 interface UploadDropzoneProps {
   onFileSelect: (file: File) => void;
@@ -26,6 +20,13 @@ interface UploadDropzoneProps {
   error?: string | null;
 }
 
+const SAMPLE_ACCENTS = [
+  { labelColor: 'text-emerald-600 dark:text-emerald-400', linkColor: 'text-emerald-600 dark:text-emerald-400' },
+  { labelColor: 'text-violet-600 dark:text-violet-400', linkColor: 'text-violet-600 dark:text-violet-400' },
+  { labelColor: 'text-sky-600 dark:text-sky-400', linkColor: 'text-sky-600 dark:text-sky-400' },
+  { labelColor: 'text-amber-600 dark:text-amber-400', linkColor: 'text-amber-600 dark:text-amber-400' },
+];
+
 export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
   onFileSelect,
   onSelectSample,
@@ -33,7 +34,9 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
   processingStep,
   error,
 }) => {
+  const { isDark } = useTheme();
   const [isDragOver, setIsDragOver] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -49,15 +52,13 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
     e.preventDefault();
     setIsDragOver(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const file = e.dataTransfer.files[0];
-      validateAndUpload(file);
+      validateAndUpload(e.dataTransfer.files[0]);
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      validateAndUpload(file);
+      validateAndUpload(e.target.files[0]);
     }
   };
 
@@ -66,9 +67,10 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
     const fileName = file.name.toLowerCase();
     const isValid = validExtensions.some((ext) => fileName.endsWith(ext));
     if (!isValid) {
-      alert('Please upload a valid CSV or Excel file (.csv, .xlsx, .xls)');
+      setFileError('Please select a valid CSV, TSV, XLSX, or XLS dataset file.');
       return;
     }
+    setFileError(null);
     onFileSelect(file);
   };
 
@@ -83,49 +85,55 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
     'Generating automated natural language insights',
   ];
 
+  const cardBg = isDark
+    ? 'bg-slate-900/85 border-slate-800/85 text-slate-100'
+    : 'bg-white border-slate-200/90 text-slate-900';
+  const mutedText = isDark ? 'text-slate-400' : 'text-slate-500';
+  const subSurface = isDark ? 'bg-slate-950/60 border-slate-800/80' : 'bg-slate-50 border-slate-200/80';
+  const displayError = fileError || error;
+
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-12">
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-10">
       {/* Hero Header Section */}
-      <div className="text-center space-y-4 max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 text-blue-700 text-xs font-bold shadow-2xs">
-          <Sparkles className="w-4 h-4 text-blue-600 animate-pulse" />
-          <span>Autonomous AI Data Intelligence & Analytics Platform</span>
+      <div className="text-center space-y-3 max-w-3xl mx-auto">
+        <div className={`text-xs font-medium ${mutedText}`}>
+          <span className="text-sky-600 dark:text-sky-400 font-semibold">Automated Data Intelligence</span>
+          <span className="mx-2" aria-hidden="true">·</span>
+          <span className="text-indigo-600 dark:text-indigo-400 font-semibold">Predictive AutoML</span>
+          <span className="mx-2" aria-hidden="true">·</span>
+          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Prescriptive Decision Lab</span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-          Drop any dataset. <br />
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">
-            Get instant KPIs, charts & AutoML.
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-balance">
+          Drop any dataset.{' '}
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 via-sky-500 to-teal-500">
+            Unlock instant KPIs, charts &amp; AutoML.
           </span>
         </h1>
-        <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-          Upload CSV or Excel files. DataLens AI automatically executes statistical profiling, missing data remediation, correlation discovery, AutoML forecasting, and executive reporting in seconds.
+        <p className={`text-sm sm:text-base leading-relaxed max-w-2xl mx-auto ${mutedText}`}>
+          Upload CSV or Excel files to run automated statistical profiling, data hygiene remediation, causal inference, conformal forecasting, and executive reporting in seconds.
         </p>
       </div>
 
       {/* Main Upload Dropzone Container */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden p-6 sm:p-10 relative">
+      <div className={`rounded-3xl border p-6 sm:p-8 ${cardBg}`}>
         {isProcessing ? (
-          <div className="py-12 px-4 max-w-lg mx-auto text-center space-y-6">
+          <div className="py-10 px-4 max-w-lg mx-auto text-center space-y-6">
             <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-4 border-blue-100 animate-ping opacity-75" />
-              <div className="w-20 h-20 rounded-full border-4 border-blue-600 border-t-transparent animate-spin flex items-center justify-center">
-                <BrainCircuit className="w-8 h-8 text-blue-600 animate-pulse" />
+              <div className="w-20 h-20 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin flex items-center justify-center">
+                <BrainCircuit className="w-8 h-8 text-sky-500" />
               </div>
             </div>
 
             <div>
-              <h3 className="text-xl font-extrabold text-slate-900">
-                Profiling & Modeling Dataset...
-              </h3>
-              <p className="text-xs text-blue-600 font-semibold mt-1 animate-pulse">
+              <h3 className="text-xl font-bold">Profiling &amp; Modeling Dataset...</h3>
+              <p className="text-xs text-indigo-500 font-semibold mt-1">
                 {processingStep || 'Running autonomous analytical engine'}
               </p>
             </div>
 
-            {/* Stepper Progress */}
-            <div className="space-y-2.5 text-left bg-slate-50/90 p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <div className={`space-y-2.5 text-left p-5 rounded-2xl border ${subSurface}`}>
               {steps.map((step, idx) => (
-                <div key={idx} className="flex items-center gap-3 text-xs text-slate-700">
+                <div key={idx} className="flex items-center gap-3 text-xs">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span className="font-medium truncate">{step}</span>
                 </div>
@@ -138,10 +146,12 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-8 sm:p-14 text-center cursor-pointer transition-all duration-300 relative group overflow-hidden ${
+            className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-colors duration-200 ${
               isDragOver
-                ? 'border-blue-500 bg-blue-50/60 scale-[1.01] ring-4 ring-blue-500/10'
-                : 'border-slate-300 hover:border-blue-500 bg-slate-50/40 hover:bg-blue-50/20'
+                ? 'border-indigo-500 bg-indigo-500/10'
+                : isDark
+                ? 'border-slate-700/90 hover:border-indigo-500 bg-slate-950/35 hover:bg-indigo-500/5'
+                : 'border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/40'
             }`}
           >
             <input
@@ -152,120 +162,121 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
               onChange={handleFileChange}
             />
 
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform duration-300">
-              <Upload className="w-9 h-9" />
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 text-white flex items-center justify-center mx-auto mb-5 shadow-md shadow-indigo-500/20">
+              <Upload className="w-7 h-7" />
             </div>
 
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-              Drag & drop your CSV or Excel dataset here
+            <h3 className="text-lg sm:text-xl font-bold tracking-tight">
+              Drag &amp; drop your CSV or Excel dataset here
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md mx-auto">
-              Direct upload for CSV, XLSX, and XLS up to 50MB. Instant automated parsing with zero config required.
+            <p className={`text-xs sm:text-sm mt-1.5 max-w-md mx-auto ${mutedText}`}>
+              Direct upload for CSV, XLSX, and XLS up to 50MB. Instant automated parsing with zero configuration.
             </p>
 
             <div className="mt-6 flex items-center justify-center gap-3">
               <button
                 type="button"
-                className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-md shadow-blue-500/20 transition-all group-hover:shadow-lg"
+                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition-colors"
               >
                 Browse Local Files
               </button>
             </div>
 
-            {/* Supported format badges */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-400 font-semibold">
-              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 shadow-2xs">.CSV</span>
-              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 shadow-2xs">.XLSX</span>
-              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 shadow-2xs">.XLS</span>
-              <span className="text-slate-400">• High-Throughput In-Memory Parser</span>
+            <div className={`mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-mono ${mutedText}`}>
+              <span className="text-sky-600 dark:text-sky-400 font-semibold">.CSV</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">.XLSX</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-violet-600 dark:text-violet-400 font-semibold">.XLS</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-sans">High-Throughput In-Memory Parser</span>
             </div>
           </div>
         )}
 
-        {error && (
-          <div className="mt-4 p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center gap-3 text-xs text-rose-800 font-medium">
-            <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
-            <span>{error}</span>
+        {displayError && (
+          <div className="mt-4 p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-center gap-3 text-xs text-rose-500 font-medium">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>{displayError}</span>
           </div>
         )}
       </div>
 
       {/* Demo Sample Datasets Section */}
-      <div className="space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2.5">
-              <Layers className="w-5 h-5 text-indigo-600" />
-              <span>Or Explore Instant Pre-Loaded Demo Datasets</span>
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              1-click enterprise datasets with real-world schemas, messy data flags, and domain KPIs
-            </p>
-          </div>
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-lg font-bold flex items-center gap-2">
+            <Layers className="w-5 h-5 text-indigo-500" />
+            <span>Or Explore Instant Pre-Loaded Enterprise Datasets</span>
+          </h2>
+          <p className={`text-xs mt-0.5 ${mutedText}`}>
+            1-click benchmark datasets with realistic schemas, data hygiene flags, and domain KPIs
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {SAMPLE_DATASETS.map((sample) => (
-            <div
-              key={sample.id}
-              onClick={() => onSelectSample(sample.id)}
-              className="group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-500 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 p-5 cursor-pointer flex flex-col justify-between relative overflow-hidden"
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 uppercase tracking-wider">
-                    {sample.category}
-                  </span>
-                  <span className="text-[11px] font-bold text-slate-400 font-mono">
-                    {sample.rowsCount} rows
-                  </span>
+          {SAMPLE_DATASETS.map((sample, idx) => {
+            const pal = SAMPLE_ACCENTS[idx % SAMPLE_ACCENTS.length];
+            return (
+              <button
+                key={sample.id}
+                onClick={() => onSelectSample(sample.id)}
+                className={`text-left group rounded-2xl border p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-indigo-500/40 flex flex-col justify-between space-y-4 ${cardBg}`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className={`font-semibold capitalize ${pal.labelColor}`}>
+                      {sample.category}
+                    </span>
+                    <span className={`font-mono tabular-nums ${mutedText}`}>
+                      {sample.rowsCount} rows
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-sm">{sample.name}</h3>
+                  <p className={`text-xs line-clamp-2 leading-relaxed ${mutedText}`}>
+                    {sample.description}
+                  </p>
                 </div>
-                <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-blue-600 transition">
-                  {sample.name}
-                </h3>
-                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                  {sample.description}
-                </p>
-              </div>
 
-              <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-blue-700">
-                <span>Load Live Demo</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          ))}
+                <div className={`pt-3 border-t flex items-center justify-between text-xs font-semibold ${isDark ? 'border-slate-800/80' : 'border-slate-100'} ${pal.linkColor}`}>
+                  <span>Load Live Demo</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Feature Highlights Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-slate-200">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2">
-          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+      <div className={`grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 border-t ${isDark ? 'border-slate-800/80' : 'border-slate-200'}`}>
+        <div className={`p-5 rounded-2xl border space-y-2 ${cardBg}`}>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
             <Shield className="w-4 h-4" />
           </div>
-          <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Autonomous Data Hygiene</h4>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <h4 className="text-sm font-bold">Autonomous Data Hygiene</h4>
+          <p className={`text-xs leading-relaxed ${mutedText}`}>
             Identifies missing cells, duplicate rows, invalid types, and statistical outliers with instant remediation.
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2">
-          <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+        <div className={`p-5 rounded-2xl border space-y-2 ${cardBg}`}>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isDark ? 'bg-sky-500/15 text-sky-400' : 'bg-sky-50 text-sky-600'}`}>
             <BarChart className="w-4 h-4" />
           </div>
-          <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Predictive ML & What-If</h4>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Auto-fits regression and classification models, calculates feature importance, and runs live interactive parameter simulations.
+          <h4 className="text-sm font-bold">Predictive ML &amp; What-If</h4>
+          <p className={`text-xs leading-relaxed ${mutedText}`}>
+            Fits regression, conformal uncertainty bands, and Pareto optimization surfaces with live simulations.
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2">
-          <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+        <div className={`p-5 rounded-2xl border space-y-2 ${cardBg}`}>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isDark ? 'bg-violet-500/18 text-violet-400' : 'bg-violet-50 text-violet-600'}`}>
             <BrainCircuit className="w-4 h-4" />
           </div>
-          <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">AI Executive Intelligence</h4>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Conversational natural language assistant that writes custom SQL, generates Python scripts, and exports executive PDF reports.
+          <h4 className="text-sm font-bold">AI Executive Intelligence</h4>
+          <p className={`text-xs leading-relaxed ${mutedText}`}>
+            Natural language analyst that generates SQL queries, Python/R notebooks, and printable PDF dossiers.
           </p>
         </div>
       </div>

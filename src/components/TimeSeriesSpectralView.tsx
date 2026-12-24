@@ -290,7 +290,9 @@ export const TimeSeriesSpectralView: React.FC<TimeSeriesSpectralViewProps> = ({ 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-1.5">
             <div className={`flex flex-wrap items-center gap-2 text-xs font-medium ${mutedText}`}>
-              <span className="text-blue-500 font-semibold">Signal Processing &amp; Econometrics</span>
+              <span className={isDark ? 'text-sky-400 font-semibold' : 'text-sky-600 font-semibold'}>
+                Signal Processing &amp; Econometrics
+              </span>
               <span aria-hidden="true">·</span>
               <span>Additive Decomposition</span>
               <span aria-hidden="true">·</span>
@@ -306,7 +308,7 @@ export const TimeSeriesSpectralView: React.FC<TimeSeriesSpectralViewProps> = ({ 
 
           <button
             onClick={handleExportDecomposition}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors whitespace-nowrap self-start lg:self-auto"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors whitespace-nowrap self-start lg:self-auto"
           >
             <Download className="w-3.5 h-3.5" />
             Export Spectral JSON

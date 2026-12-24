@@ -12,6 +12,12 @@ import {
   ArrowUpRight,
   BarChart3,
   Activity,
+  SlidersHorizontal,
+  Share2,
+  Flame,
+  Trophy,
+  Scale,
+  Terminal,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -40,6 +46,26 @@ interface DashboardViewProps {
   dataset: DatasetState;
   onNavigateToTab: (tab: string) => void;
 }
+
+const KPI_ICON_STYLES = [
+  { light: 'bg-emerald-50 text-emerald-600', dark: 'bg-emerald-500/15 text-emerald-400' },
+  { light: 'bg-indigo-50 text-indigo-600', dark: 'bg-indigo-500/18 text-indigo-400' },
+  { light: 'bg-sky-50 text-sky-600', dark: 'bg-sky-500/15 text-sky-400' },
+  { light: 'bg-amber-50 text-amber-600', dark: 'bg-amber-500/15 text-amber-400' },
+  { light: 'bg-violet-50 text-violet-600', dark: 'bg-violet-500/18 text-violet-400' },
+  { light: 'bg-rose-50 text-rose-600', dark: 'bg-rose-500/15 text-rose-400' },
+];
+
+const INSIGHT_LABEL_COLORS: Record<string, string> = {
+  performance: 'text-emerald-600 dark:text-emerald-400',
+  growth: 'text-sky-600 dark:text-sky-400',
+  anomaly: 'text-rose-600 dark:text-rose-400',
+  correlation: 'text-violet-600 dark:text-violet-400',
+  breakdown: 'text-amber-600 dark:text-amber-400',
+  recommendation: 'text-indigo-600 dark:text-indigo-400',
+};
+
+const CHART_PALETTE = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'];
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   dataset,
@@ -98,34 +124,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     setSelectedFilters({});
   };
 
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
-
   const getKPIIcon = (category: string) => {
     const cat = category.toLowerCase();
     if (cat.includes('sales') || cat.includes('revenue') || cat.includes('monetary') || cat.includes('finance')) {
-      return <DollarSign className="w-4 h-4 text-emerald-500" />;
+      return <DollarSign className="w-4 h-4" />;
     }
     if (cat.includes('user') || cat.includes('customer') || cat.includes('population') || cat.includes('employee')) {
-      return <Users className="w-4 h-4 text-blue-500" />;
+      return <Users className="w-4 h-4" />;
     }
     if (cat.includes('rate') || cat.includes('percent') || cat.includes('ratio') || cat.includes('churn')) {
-      return <Percent className="w-4 h-4 text-purple-400" />;
+      return <Percent className="w-4 h-4" />;
     }
     if (cat.includes('volume') || cat.includes('count') || cat.includes('order') || cat.includes('quantity')) {
-      return <ShoppingCart className="w-4 h-4 text-amber-500" />;
+      return <ShoppingCart className="w-4 h-4" />;
     }
-    return <Activity className="w-4 h-4 text-indigo-400" />;
+    return <Activity className="w-4 h-4" />;
   };
 
   const cardBg = isDark
-    ? 'bg-slate-900/90 border-slate-800 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-slate-900/85 border-slate-800/85 text-slate-100'
+    : 'bg-white border-slate-200/90 text-slate-900';
 
   const mutedText = isDark ? 'text-slate-400' : 'text-slate-500';
-  const subSurface = isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200';
+  const subSurface = isDark ? 'bg-slate-950/60 border-slate-800/80' : 'bg-slate-50/90 border-slate-200/80';
   const gridStroke = isDark ? '#1e293b' : '#f1f5f9';
-  const axisStroke = isDark ? '#475569' : '#cbd5e1';
+  const axisStroke = isDark ? '#334155' : '#e2e8f0';
   const tickFill = isDark ? '#94a3b8' : '#64748b';
+  const tooltipStyle = isDark
+    ? { backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '10px', color: '#f8fafc', fontSize: '12px' }
+    : { backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '10px', color: '#0f172a', fontSize: '12px', boxShadow: '0 8px 24px -6px rgba(15,23,42,0.12)' };
 
   return (
     <div className="space-y-6">
@@ -134,10 +161,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className={`rounded-2xl border p-5 transition-colors ${cardBg}`}>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
             <div className="flex items-center gap-2 text-xs font-semibold">
-              <Filter className="w-3.5 h-3.5 text-blue-500" />
+              <Filter className="w-3.5 h-3.5 text-indigo-500" />
               <span>Dimension Cross-Filters</span>
               {hasActiveFilters && (
-                <span className={`font-mono tabular-nums ${mutedText}`}>
+                <span className={`font-mono tabular-nums font-normal ${mutedText}`}>
                   · {filteredRows.length.toLocaleString()} of {dataset.cleanedRows.length.toLocaleString()} rows
                 </span>
               )}
@@ -145,7 +172,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {hasActiveFilters && (
               <button
                 onClick={clearAllFilters}
-                className="text-xs text-blue-500 hover:text-blue-400 font-semibold flex items-center gap-1.5 transition-colors"
+                className="text-xs text-indigo-500 hover:text-indigo-400 font-semibold flex items-center gap-1.5 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Reset Filters</span>
@@ -166,7 +193,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <select
                     value={currentVal}
                     onChange={(e) => handleFilterChange(col.name, e.target.value)}
-                    className={`w-full text-xs font-medium rounded-xl border px-3 py-2 focus:ring-2 focus:ring-blue-500/30 focus:outline-none transition ${subSurface} ${
+                    className={`w-full text-xs font-medium rounded-xl border px-3 py-2 focus:ring-2 focus:ring-indigo-500/25 focus:outline-none transition ${subSurface} ${
                       isDark ? 'text-slate-100' : 'text-slate-900'
                     }`}
                   >
@@ -184,23 +211,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       )}
 
-      {/* KPI Cards Grid */}
+      {/* Clean Jewel-Toned KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {activeKpis.map((kpi, index) => {
           const isPositive = (kpi.changePercent || 0) >= 0;
+          const iconTone = KPI_ICON_STYLES[index % KPI_ICON_STYLES.length];
           return (
             <div
               key={kpi.id || index}
-              className={`rounded-2xl border p-4 transition-colors flex flex-col justify-between ${cardBg}`}
+              className={`rounded-2xl border p-4 transition-transform duration-150 hover:-translate-y-0.5 flex flex-col justify-between ${cardBg}`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className={`text-xs font-medium ${mutedText}`}>
                   {kpi.category}
                 </span>
-                {getKPIIcon(kpi.category)}
+                <div
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                    isDark ? iconTone.dark : iconTone.light
+                  }`}
+                >
+                  {getKPIIcon(kpi.category)}
+                </div>
               </div>
 
-              <div className="my-2.5">
+              <div className="my-3">
                 <span className={`text-xs font-medium line-clamp-1 block mb-1 ${mutedText}`} title={kpi.label}>
                   {kpi.label}
                 </span>
@@ -211,7 +245,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               {kpi.changePercent !== undefined ? (
                 <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums">
-                  <span className={`flex items-center gap-1 font-semibold ${isPositive ? 'text-emerald-500' : 'text-rose-500'}`}>
+                  <span
+                    className={`flex items-center gap-1 font-semibold ${
+                      isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                    }`}
+                  >
                     {isPositive ? (
                       <TrendingUp className="w-3.5 h-3.5" />
                     ) : (
@@ -234,7 +272,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         })}
       </div>
 
-      {/* Charts Grid */}
+      {/* Multi-Color Charts Grid */}
       {activeCharts.length === 0 ? (
         <div className={`rounded-2xl border p-10 text-center ${cardBg}`}>
           <p className="text-sm font-semibold">No records match the active filter combination</p>
@@ -242,14 +280,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {activeCharts.map((chart) => (
+          {activeCharts.map((chart, chartIdx) => (
             <div
               key={chart.id}
               className={`rounded-2xl border p-5 transition-colors space-y-4 ${cardBg}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="font-bold text-sm tracking-tight">{chart.title}</h3>
+                  <h3 className="font-bold text-sm tracking-tight truncate">{chart.title}</h3>
                   <p className={`text-xs mt-0.5 ${mutedText}`}>{chart.description}</p>
                 </div>
                 <span className={`text-xs font-mono capitalize shrink-0 ${mutedText}`}>
@@ -263,23 +301,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <AreaChart data={chart.data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id={`grad_${chart.id}`} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor={chart.colors?.[0] || '#3b82f6'} stopOpacity={0.4} />
-                          <stop offset="95%" stopColor={chart.colors?.[0] || '#3b82f6'} stopOpacity={0.0} />
+                          <stop offset="0%" stopColor="#4f46e5" stopOpacity={isDark ? 0.42 : 0.28} />
+                          <stop offset="60%" stopColor="#0ea5e9" stopOpacity={isDark ? 0.16 : 0.1} />
+                          <stop offset="100%" stopColor="#14b8a6" stopOpacity={0.01} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                       <XAxis dataKey={chart.xAxisKey} tick={{ fontSize: 11, fill: tickFill }} stroke={axisStroke} />
                       <YAxis tick={{ fontSize: 11, fill: tickFill }} stroke={axisStroke} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '10px', color: '#fff', fontSize: '11px' }}
-                      />
+                      <Tooltip contentStyle={tooltipStyle} />
                       <Area
                         type="monotone"
                         dataKey={chart.yAxisKeys[0]}
-                        stroke={chart.colors?.[0] || '#3b82f6'}
-                        strokeWidth={2}
+                        stroke="#4f46e5"
+                        strokeWidth={2.4}
                         fillOpacity={1}
                         fill={`url(#grad_${chart.id})`}
+                        activeDot={{ r: 5, fill: '#0ea5e9', stroke: isDark ? '#0f172a' : '#ffffff', strokeWidth: 2 }}
                       />
                     </AreaChart>
                   ) : chart.chartType === 'bar' ? (
@@ -287,20 +325,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                       <XAxis dataKey={chart.xAxisKey} tick={{ fontSize: 11, fill: tickFill }} stroke={axisStroke} />
                       <YAxis tick={{ fontSize: 11, fill: tickFill }} stroke={axisStroke} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '10px', color: '#fff', fontSize: '11px' }}
-                      />
-                      <Bar
-                        dataKey={chart.yAxisKeys[0]}
-                        fill={chart.colors?.[0] || '#3b82f6'}
-                        radius={[6, 6, 0, 0]}
-                      />
+                      <Tooltip contentStyle={tooltipStyle} cursor={{ fill: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(79,70,229,0.05)' }} />
+                      <Bar dataKey={chart.yAxisKeys[0]} radius={[7, 7, 0, 0]}>
+                        {chart.data.map((_, idx) => (
+                          <Cell key={`bar-cell-${idx}`} fill={CHART_PALETTE[(idx + chartIdx) % CHART_PALETTE.length]} />
+                        ))}
+                      </Bar>
                     </BarChart>
                   ) : chart.chartType === 'donut' ? (
                     <PieChart>
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '10px', color: '#fff', fontSize: '11px' }}
-                      />
+                      <Tooltip contentStyle={tooltipStyle} />
                       <Legend wrapperStyle={{ fontSize: '11px', color: tickFill }} />
                       <Pie
                         data={chart.data}
@@ -308,12 +342,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         nameKey="name"
                         cx="50%"
                         cy="50%"
-                        innerRadius={55}
-                        outerRadius={85}
+                        innerRadius={56}
+                        outerRadius={88}
                         paddingAngle={3}
+                        strokeWidth={0}
                       >
                         {chart.data.map((_, idx) => (
-                          <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
+                          <Cell key={`cell-${idx}`} fill={CHART_PALETTE[idx % CHART_PALETTE.length]} />
                         ))}
                       </Pie>
                     </PieChart>
@@ -322,26 +357,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                       <XAxis type="number" dataKey="x" name={chart.xAxisKey} tick={{ fontSize: 11, fill: tickFill }} stroke={axisStroke} />
                       <YAxis type="number" dataKey="y" name={chart.yAxisKeys[0]} tick={{ fontSize: 11, fill: tickFill }} stroke={axisStroke} />
-                      <Tooltip
-                        cursor={{ strokeDasharray: '3 3' }}
-                        contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '10px', color: '#fff', fontSize: '11px' }}
-                      />
-                      <Scatter name="Data Points" data={chart.data} fill={chart.colors?.[0] || '#8b5cf6'} />
+                      <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={tooltipStyle} />
+                      <Scatter name="Data Points" data={chart.data}>
+                        {chart.data.map((_, idx) => (
+                          <Cell key={`sc-cell-${idx}`} fill={CHART_PALETTE[idx % CHART_PALETTE.length]} fillOpacity={0.85} />
+                        ))}
+                      </Scatter>
                     </ScatterChart>
                   ) : (
                     <LineChart data={chart.data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                       <XAxis dataKey={chart.xAxisKey} tick={{ fontSize: 11, fill: tickFill }} stroke={axisStroke} />
                       <YAxis tick={{ fontSize: 11, fill: tickFill }} stroke={axisStroke} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '10px', color: '#fff', fontSize: '11px' }}
-                      />
+                      <Tooltip contentStyle={tooltipStyle} />
                       <Line
                         type="monotone"
                         dataKey={chart.yAxisKeys[0]}
-                        stroke={chart.colors?.[0] || '#3b82f6'}
-                        strokeWidth={2}
-                        dot={{ r: 3, fill: chart.colors?.[0] || '#3b82f6' }}
+                        stroke="#0ea5e9"
+                        strokeWidth={2.4}
+                        dot={{ r: 3.5, fill: '#4f46e5', strokeWidth: 0 }}
+                        activeDot={{ r: 5, fill: '#10b981', stroke: isDark ? '#0f172a' : '#ffffff', strokeWidth: 2 }}
                       />
                     </LineChart>
                   )}
@@ -349,7 +384,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
               {chart.recommendationReason && (
-                <div className={`pt-3 border-t text-xs truncate ${isDark ? 'border-slate-800' : 'border-slate-100'} ${mutedText}`}>
+                <div className={`pt-3 border-t text-xs truncate ${isDark ? 'border-slate-800/80' : 'border-slate-100'} ${mutedText}`}>
                   {chart.recommendationReason}
                 </div>
               )}
@@ -370,45 +405,48 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <button
               onClick={() => onNavigateToTab('chat')}
-              className="text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 text-indigo-200" />
               <span>Ask AI Analyst</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-            {dataset.insights.slice(0, 4).map((ins) => (
-              <div
-                key={ins.id}
-                className={`rounded-xl border p-4 space-y-1.5 ${subSurface}`}
-              >
-                <div className={`flex items-center gap-2 text-xs font-medium ${mutedText}`}>
-                  <span className="capitalize text-blue-500 font-semibold">{ins.category}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className={`capitalize ${ins.importance === 'high' ? 'text-amber-500 font-semibold' : ''}`}>
-                    {ins.importance} priority
-                  </span>
+            {dataset.insights.slice(0, 4).map((ins) => {
+              const labelTone = INSIGHT_LABEL_COLORS[ins.category] || INSIGHT_LABEL_COLORS.recommendation;
+              return (
+                <div
+                  key={ins.id}
+                  className={`rounded-xl border p-4 space-y-1.5 ${subSurface}`}
+                >
+                  <div className={`flex items-center gap-2 text-xs font-medium ${mutedText}`}>
+                    <span className={`capitalize font-semibold ${labelTone}`}>{ins.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className={`capitalize ${ins.importance === 'high' ? 'text-amber-600 dark:text-amber-400 font-semibold' : ''}`}>
+                      {ins.importance} priority
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-semibold">{ins.title}</h4>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>{ins.text}</p>
                 </div>
-                <h4 className="text-sm font-semibold">{ins.title}</h4>
-                <p className={`text-xs leading-relaxed ${mutedText}`}>{ins.text}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* Correlation Matrix Summary & Direct Studio Launchers */}
+        {/* Correlation Matrix Summary & Clean Tinted Studio Launchers */}
         <div className={`rounded-2xl border p-6 flex flex-col justify-between ${cardBg}`}>
           <div>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-sm flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-blue-500" />
+                <BarChart3 className="w-4 h-4 text-sky-500" />
                 Top Variable Correlations
               </h3>
               <button
                 onClick={() => onNavigateToTab('graph')}
-                className="text-xs text-blue-500 hover:underline font-semibold"
+                className="text-xs text-indigo-500 hover:underline font-semibold"
               >
                 Open Graph →
               </button>
@@ -429,10 +467,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span
                       className={`font-mono tabular-nums font-bold shrink-0 ${
                         corr.correlation > 0.6
-                          ? 'text-emerald-500'
+                          ? 'text-emerald-600 dark:text-emerald-400'
                           : corr.correlation < -0.6
-                          ? 'text-rose-500'
-                          : mutedText
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-indigo-500 dark:text-indigo-400'
                       }`}
                     >
                       r = {corr.correlation}
@@ -447,27 +485,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             )}
           </div>
 
-          <div className={`pt-4 border-t mt-4 space-y-2.5 ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+          <div className={`pt-4 border-t mt-4 space-y-2.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
             <span className={`text-xs font-semibold block ${mutedText}`}>
               Specialized Analytical Studios
             </span>
             <div className="grid grid-cols-2 gap-2 text-xs">
               {[
-                { id: 'optimizer', label: 'Pareto Optimizer' },
-                { id: 'graph', label: 'Knowledge Graph' },
-                { id: 'risk', label: 'Stress & Risk' },
-                { id: 'arena', label: 'Model Arena' },
-                { id: 'causal', label: 'Causal AI' },
-                { id: 'sql', label: 'SQL Studio' },
-              ].map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => onNavigateToTab(s.id)}
-                  className={`text-left px-3 py-2 rounded-lg border font-medium transition-colors truncate ${subSurface} hover:border-blue-500/50`}
-                >
-                  {s.label} →
-                </button>
-              ))}
+                { id: 'optimizer', label: 'Pareto Optimizer', icon: SlidersHorizontal, color: 'text-violet-500' },
+                { id: 'graph', label: 'Knowledge Graph', icon: Share2, color: 'text-sky-500' },
+                { id: 'risk', label: 'Stress & Risk', icon: Flame, color: 'text-rose-500' },
+                { id: 'arena', label: 'Model Arena', icon: Trophy, color: 'text-amber-500' },
+                { id: 'causal', label: 'Causal AI', icon: Scale, color: 'text-emerald-500' },
+                { id: 'sql', label: 'SQL Studio', icon: Terminal, color: 'text-indigo-500' },
+              ].map((s) => {
+                const Icon = s.icon;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => onNavigateToTab(s.id)}
+                    className={`flex items-center gap-2 text-left px-3 py-2 rounded-lg border font-medium transition-colors truncate ${subSurface} hover:border-indigo-500/40`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${s.color}`} />
+                    <span className="truncate">{s.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

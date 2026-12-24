@@ -48,6 +48,7 @@ export interface StudioNavItem {
 export interface StudioNavGroup {
   id: 'exec' | 'ml' | 'bi' | 'dev';
   label: string;
+  accent: 'amber' | 'violet' | 'cyan' | 'emerald';
   items: StudioNavItem[];
 }
 
@@ -55,6 +56,7 @@ export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
   {
     id: 'exec',
     label: 'Executive & Risk',
+    accent: 'amber',
     items: [
       { id: 'dashboard', label: 'Dashboard', icon: BarChart3, category: 'exec', categoryLabel: 'Executive & Risk' },
       { id: 'warroom', label: 'War Room HUD', icon: Radio, category: 'exec', categoryLabel: 'Executive & Risk' },
@@ -70,6 +72,7 @@ export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
   {
     id: 'ml',
     label: 'ML & Optimization',
+    accent: 'violet',
     items: [
       { id: 'optimizer', label: 'Pareto Optimizer', icon: SlidersHorizontal, category: 'ml', categoryLabel: 'ML & Optimization' },
       { id: 'conformal', label: 'Conformal Uncertainty', icon: ShieldCheck, category: 'ml', categoryLabel: 'ML & Optimization' },
@@ -88,6 +91,7 @@ export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
   {
     id: 'bi',
     label: 'BI & Topology',
+    accent: 'cyan',
     items: [
       { id: 'graph', label: 'Knowledge Graph', icon: Share2, category: 'bi', categoryLabel: 'BI & Topology' },
       { id: 'geospatial', label: 'GeoSpatial Matrix', icon: Globe, category: 'bi', categoryLabel: 'BI & Topology' },
@@ -100,6 +104,7 @@ export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
   {
     id: 'dev',
     label: 'Data Engineering',
+    accent: 'emerald',
     items: [
       { id: 'streaming', label: 'Live Stream Telemetry', icon: Activity, category: 'dev', categoryLabel: 'Data Engineering' },
       { id: 'twin', label: 'Synthetic Twin', icon: Lock, category: 'dev', categoryLabel: 'Data Engineering' },

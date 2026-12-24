@@ -320,16 +320,23 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col font-sans antialiased relative selection:bg-blue-600 selection:text-white transition-colors duration-200 ${
-        isDark ? 'bg-[#080d1a] text-slate-100' : 'bg-slate-100/70 text-slate-900'
+      className={`min-h-screen flex flex-col font-sans antialiased relative selection:bg-indigo-600 selection:text-white transition-colors duration-200 ${
+        isDark ? 'bg-[#0b1120] text-slate-100' : 'bg-[#f6f8fc] text-slate-900'
       }`}
     >
-      {/* Ambient background styling */}
+      {/* Subtle Pastel Aurora Atmosphere */}
       <div
-        className={`fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] -z-10 ${
+        className={`fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] -z-10 ${
           isDark
-            ? 'from-blue-950/20 via-slate-950/60 to-transparent'
-            : 'from-blue-50/60 via-slate-50/20 to-transparent'
+            ? 'from-indigo-950/30 via-transparent to-transparent'
+            : 'from-indigo-100/55 via-sky-50/30 to-transparent'
+        }`}
+      />
+      <div
+        className={`fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] -z-10 ${
+          isDark
+            ? 'from-teal-950/20 via-transparent to-transparent'
+            : 'from-teal-50/60 via-transparent to-transparent'
         }`}
       />
 

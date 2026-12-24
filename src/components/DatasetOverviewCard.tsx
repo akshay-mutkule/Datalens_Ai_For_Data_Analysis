@@ -31,7 +31,7 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
 
   const getQualityColor = (score: number) => {
     if (score >= 90) return 'text-emerald-500';
-    if (score >= 70) return 'text-blue-500';
+    if (score >= 70) return 'text-cyan-500';
     if (score >= 50) return 'text-amber-500';
     return 'text-rose-500';
   };
@@ -58,11 +58,15 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
   const subSurface = isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200';
 
   return (
-    <div className={`rounded-2xl border transition-colors ${surfaceBg}`}>
+    <div className={`rounded-2xl border overflow-hidden transition-colors ${surfaceBg}`}>
       {/* Compact Single-Row Summary Bar */}
       <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isDark ? 'bg-blue-500/15 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+              isDark ? 'bg-indigo-500/18 text-indigo-400' : 'bg-indigo-50 text-indigo-600'
+            }`}
+          >
             <Database className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -71,7 +75,7 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
                 {profile.fileName}
               </span>
               <span className={mutedText} aria-hidden="true">·</span>
-              <span className="capitalize font-medium text-blue-500">{profile.domainType}</span>
+              <span className="capitalize font-semibold text-indigo-500 dark:text-indigo-400">{profile.domainType}</span>
               <span className={mutedText} aria-hidden="true">·</span>
               <span className={`font-mono tabular-nums ${mutedText}`}>
                 {profile.totalRows.toLocaleString()} rows × {profile.totalColumns} cols
@@ -96,7 +100,7 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
           {onOpenCleaningModal && (profile.totalMissingValues > 0 || profile.duplicateRows > 0) && (
             <button
               onClick={onOpenCleaningModal}
-              className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap"
+              className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-500 border border-amber-500/30 text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap"
             >
               <Sliders className="w-3.5 h-3.5" />
               <span>Clean ({profile.totalMissingValues + profile.duplicateRows})</span>
@@ -112,7 +116,7 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
             }`}
           >
             <span>Schema &amp; Columns</span>
-            {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            {expanded ? <ChevronUp className="w-3.5 h-3.5 text-cyan-500" /> : <ChevronDown className="w-3.5 h-3.5 text-cyan-500" />}
           </button>
         </div>
       </div>
@@ -123,13 +127,13 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
           {/* Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
             {[
-              { label: 'Total Rows', value: profile.totalRows.toLocaleString(), tone: '' },
-              { label: 'Columns', value: profile.totalColumns, tone: '' },
+              { label: 'Total Rows', value: profile.totalRows.toLocaleString(), tone: 'text-cyan-500' },
+              { label: 'Columns', value: profile.totalColumns, tone: 'text-blue-500' },
               { label: 'Missing Cells', value: profile.totalMissingValues, tone: profile.totalMissingValues > 0 ? 'text-amber-500' : 'text-emerald-500' },
-              { label: 'Duplicates', value: profile.duplicateRows, tone: profile.duplicateRows > 0 ? 'text-amber-500' : 'text-emerald-500' },
+              { label: 'Duplicates', value: profile.duplicateRows, tone: profile.duplicateRows > 0 ? 'text-rose-500' : 'text-emerald-500' },
               { label: 'Numerical', value: profile.columnTypeCounts.numerical, tone: 'text-blue-500' },
-              { label: 'Categorical', value: profile.columnTypeCounts.categorical, tone: 'text-indigo-400' },
-              { label: 'Temporal', value: profile.columnTypeCounts.date, tone: 'text-purple-400' },
+              { label: 'Categorical', value: profile.columnTypeCounts.categorical, tone: 'text-violet-400' },
+              { label: 'Temporal', value: profile.columnTypeCounts.date, tone: 'text-fuchsia-400' },
             ].map((m) => (
               <div key={m.label} className={`p-3 rounded-xl border ${subSurface}`}>
                 <span className={`text-[11px] font-medium block ${mutedText}`}>{m.label}</span>
@@ -145,13 +149,17 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
             <div className={`flex justify-between text-xs font-medium ${mutedText}`}>
               <span>Schema Composition</span>
               <span className="font-mono tabular-nums">
-                {numPct}% Numeric · {catPct}% Categorical · {datePct}% Temporal
+                <span className="text-blue-500">{numPct}% Numeric</span>
+                <span className="mx-1.5">·</span>
+                <span className="text-violet-400">{catPct}% Categorical</span>
+                <span className="mx-1.5">·</span>
+                <span className="text-amber-500">{datePct}% Temporal</span>
               </span>
             </div>
-            <div className={`w-full h-1.5 rounded-full overflow-hidden flex ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
-              <div style={{ width: `${numPct}%` }} className="bg-blue-500 h-full" />
-              <div style={{ width: `${catPct}%` }} className="bg-indigo-500 h-full" />
-              <div style={{ width: `${datePct}%` }} className="bg-purple-500 h-full" />
+            <div className={`w-full h-2 rounded-full overflow-hidden flex ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+              <div style={{ width: `${numPct}%` }} className="bg-gradient-to-r from-blue-500 to-cyan-400 h-full" />
+              <div style={{ width: `${catPct}%` }} className="bg-gradient-to-r from-violet-500 to-fuchsia-500 h-full" />
+              <div style={{ width: `${datePct}%` }} className="bg-gradient-to-r from-amber-500 to-orange-400 h-full" />
             </div>
           </div>
 
@@ -190,7 +198,7 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
               </div>
             </div>
 
-            <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1`}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
               {filteredColumns.map((col) => (
                 <div
                   key={col.name}
@@ -198,13 +206,13 @@ export const DatasetOverviewCard: React.FC<DatasetOverviewCardProps> = ({
                 >
                   <span className="flex items-center gap-2 min-w-0 font-medium">
                     {col.dataType === 'numerical' ? (
-                      <Hash className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                      <Hash className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                     ) : col.dataType === 'date' ? (
-                      <Calendar className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <Calendar className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                     ) : col.dataType === 'identifier' ? (
-                      <Key className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <Key className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                     ) : (
-                      <Type className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                      <Type className="w-3.5 h-3.5 text-violet-400 shrink-0" />
                     )}
                     <span className="truncate">{col.name}</span>
                   </span>
